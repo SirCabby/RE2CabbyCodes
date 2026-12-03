@@ -16,6 +16,9 @@ namespace re2cc::cheats {
 namespace {
 
 volatile LONG g_on[kCount] = {};
+// The panel changed a switch: service() writes them into the ini (config::save_cheats).
+std::atomic<bool> g_switches_changed{false};
+std::atomic<DWORD> g_switched_at{0};
 CRITICAL_SECTION g_cs;  // g_published, the requests and g_last
 Status g_published;
 int g_req_saves = -1;
@@ -294,7 +297,40 @@ const char* name(Kind k) {
 bool enabled(Kind k) { return k >= 0 && k < kCount && g_on[k] != 0; }
 
 void set_enabled(Kind k, bool on) {
-  if (k >= 0 && k < kCount) InterlockedExchange(&g_on[k], on ? 1 : 0);
+  if (k < 0 || k >= kCount) return;
+  if (InterlockedExchange(&g_on[k], on ? 1 : 0) == (on ? 1 : 0)) return;
+  g_switched_at.store(GetTickCount(), std::memory_order_relaxed);
+  g_switches_changed.store(true, std::memory_order_release);
+}
+
+void service() {
+  if (!g_switches_changed.load(std::memory_order_acquire)) return;
+  // A few switches clicked in a row are written once, half a second after the
+  // last. The moment is read before the clock, so a click in between can only
+  // shorten the wait, never wrap it round to "long ago".
+  const DWORD at = g_switched_at.load(std::memory_order_acquire);
+  if (static_cast<LONG>(GetTickCount() - at) < 500) return;
+  // Cleared before the switches are read, as a full barrier: a click from here
+  // on sets it again and is written next time - none is lost in between.
+  g_switches_changed.exchange(false, std::memory_order_seq_cst);
+  const config::CheatSwitches s{.god_mode = enabled(kGodMode),
+                                .one_hit_kills = enabled(kOneHitKills),
+                                .infinite_ammo = enabled(kInfiniteAmmo),
+                                .save_without_ink = enabled(kSaveWithoutInk),
+                                .no_save_count = enabled(kNoSaveCount),
+                                .freeze_playtime = enabled(kFreezePlaytime),
+                                .freeze_countdown = enabled(kFreezeCountdown),
+                                .no_durability_loss = enabled(kNoDurabilityLoss),
+                                .infinite_boards = enabled(kInfiniteBoards),
+                                .no_item_box_count = enabled(kNoItemBoxCount),
+                                .no_recovery_item_count = enabled(kNoHealCount),
+                                .freeze_steps = enabled(kFreezeSteps)};
+  static bool s_logged = false;
+  if (config::save_cheats(s) && !s_logged) {
+    s_logged = true;
+    logf("config: the cheats' switches are saved to RE2CabbyCodes.ini as the panel changes them - the next start "
+         "begins with them");
+  }
 }
 
 int held_save_count() { return g_held_saves; }

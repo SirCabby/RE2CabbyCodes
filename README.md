@@ -134,8 +134,10 @@ the panel is read again after each change (its cursor goes back to the last save
 system save - records, rewards, options - and The Ghost Survivors' save are not in the list and are
 never touched.
 
-Tick or edit what you want and unpause. The switches keep their state for the session (start-up
-defaults live in the ini). Click the **Cheats** header to fold the cheats away when you are sorting
+Tick or edit what you want and unpause. The switches are kept: the mod writes them into
+`RE2CabbyCodes.ini` as you change them, so the next start begins with them as you left them. The save
+count, play time, step count and difficulty you set belong to the save you are playing - your next save
+keeps them - and are not in the ini. Click the **Cheats** header to fold the cheats away when you are sorting
 the inventory: the item box list grows into the room it leaves. **F7** hides or shows the panel on the pause menu; anywhere else it opens
 the panel over the game (and says what the mod is still waiting for, if anything), and F7 closes it.
 
@@ -222,7 +224,7 @@ the files themselves: they are the record of what the mod found.
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `ToggleKey` | `0x76` (F7) | virtual-key code that hides/shows the panel |
-| `GodMode`, `OneHitKills`, `InfiniteAmmo`, `NoDurabilityLoss`, `InfiniteWoodenBoards`, `SaveWithoutInkRibbons`, `NoSaveCount`, `FreezePlaytime`, `FreezeCountdown`, `NoItemBoxCount`, `NoRecoveryItemCount`, `FreezeSteps` | `0` | cheats switched on when the game starts (`InfiniteInkRibbons`, the old name, is still read) |
+| `GodMode`, `OneHitKills`, `InfiniteAmmo`, `NoDurabilityLoss`, `InfiniteWoodenBoards`, `SaveWithoutInkRibbons`, `NoSaveCount`, `FreezePlaytime`, `FreezeCountdown`, `NoItemBoxCount`, `NoRecoveryItemCount`, `FreezeSteps` | `0` | each cheat's state when the game starts; the panel writes its switches here as you change them (`InfiniteInkRibbons`, the old name, is still read, and kept up to date in a file that has it) |
 | `AlwaysShow` | `0` | debug: draw the panel outside the pause menu too |
 | `Trace` | `0` | verbose diagnostics in `RE2CabbyCodes.log` |
 | `DumpMethods` | `0` | write every game method's code address beside the DLL once (for reverse engineering) |

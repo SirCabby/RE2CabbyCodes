@@ -239,7 +239,8 @@ dist: $(TARGET)
 	  "  the cheats - God mode, One hit kills, Infinite ammo, Infinite wooden boards," \
 	  "  Save without ink ribbons, Save without counting, the save count and play" \
 	  "  time editors - an inventory editor and the game's item box. F7 hides/shows" \
-	  "  the panel. Settings and the log live in $(PROJECT).ini / .log beside the DLL." \
+	  "  the panel. The cheats you switch on are kept for the next start in" \
+	  "  $(PROJECT).ini; it and the log ($(PROJECT).log) live beside the DLL." \
 	  > "$(PAYLOAD)/INSTALL.txt"
 	@echo ">> assembled $(PAYLOAD)"
 

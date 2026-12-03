@@ -20,7 +20,7 @@ This mod is open source! Check it out at [url=https://github.com/SirCabby/RE2Cab
 [*][b]Difficulty[/b] - switch the game you are playing between Assisted, Standard and Hardcore on the spot, with nothing reloaded. It is the game's own switch, the one a new game and every load make, so what the game checks as it goes follows at once: Assisted's aim assist and slow healing, the typewriters' ink ribbons on Hardcore, and the game's rank. What the game set up when it loaded the area you are in stays as it is until that area loads again. Your next save records the new difficulty, loading an older save brings that save's difficulty back, and a clear counts for the difficulty you finish on.
 [*][b]Inventory editor[/b] - every slot of the character you are playing: pick any item [b]or weapon[/b] for a slot and set its count, or empty it. Type to narrow a slot's list (by name, the name an item has before it is examined, or its number); Enter takes the first match. The weapons are listed under the items - the guns, the knives and the Hand and Flash Grenades, which the game counts as weapons rather than items - and one arrives with no parts fitted, full of the ammo the game says it takes. A weapon goes in and comes out through the game's own inventory functions, so it is armed and put away properly. The infinite weapons are the game's rewards: unless the record that gives one is earned, the game takes it back out at the next load.
 [*][b]Item box[/b] - the game's own item box, reachable from the pause menu, with no limits on what moves: [b]Take[/b] puts a box item into the first free inventory slot (a two-slot item into the first two free slots side by side - weapons included that grow to two slots with a part fitted, like the Matilda with its stock), [b]x[/b] throws one away, and [b]Store[/b] beside an inventory slot puts whatever it holds - weapons included - into the box. Take and Store run the game's own inventory code, the same its item boxes use. Store stacks the way the game's box does, up to the game's own maximum per stack (60 handgun rounds, 20 shotgun shells, 200 submachine gun rounds, ...), and what fits nowhere stays in the slot; Take moves a stack whole. The list is filed under five tabs - key items, weapons, ammo, heals, other - sorted by name, with a filter box.
-[*][b]F7[/b] hides or shows the panel on the pause menu; anywhere else it opens the panel over the game, and F7 closes it again. Start-up defaults live in the ini.
+[*][b]F7[/b] hides or shows the panel on the pause menu; anywhere else it opens the panel over the game, and F7 closes it again. The switches are kept: the mod writes them into RE2CabbyCodes.ini as you change them, so the next start begins with them as you left them.
 [/list]
 
 [size=4][b]Records[/b][/size]
@@ -89,8 +89,8 @@ For anything else, attach [b]RE2CabbyCodes.log[/b] and [b]RE2CabbyCodes.prev.log
 
 [code]
 ToggleKey             = 0x76  ; virtual-key code that hides/shows the panel (0x76 = F7)
-GodMode               = 0     ; cheats switched on when the game starts
-OneHitKills           = 0
+GodMode               = 0     ; each cheat's state when the game starts - the panel writes
+OneHitKills           = 0     ; its switches back here as you change them
 InfiniteAmmo          = 0
 NoDurabilityLoss      = 0     ; knives never wear down
 InfiniteWoodenBoards  = 0

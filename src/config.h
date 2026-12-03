@@ -4,8 +4,8 @@ namespace re2cc::config {
 
 struct Settings {
   int toggle_key = 0x76;      // VK_F7: hide/show the panel while it is up
-  // Initial state of each cheat when the game starts; the panel changes them
-  // for the session.
+  // Each cheat's state when the game starts: what the panel left it at (the
+  // panel's switches are written back here, save_cheats).
   bool god_mode = false;
   bool one_hit_kills = false;
   bool infinite_ammo = false;
@@ -38,5 +38,17 @@ const Settings& get();
 // first time so the options are discoverable.
 void load(const char* dir);
 const char* dir();  // the DLL's directory, with a trailing separator
+
+// The cheats' switches as the panel left them, written into the ini so the next
+// start begins with them. Only those twelve values change - every other line, its
+// comments and the file's order are kept (a line of SaveWithoutInkRibbons' old
+// name, InfiniteInkRibbons, is that switch's too) - and the file is replaced
+// whole (written beside it, then moved over it). False when it could not be
+// written.
+struct CheatSwitches {
+  bool god_mode, one_hit_kills, infinite_ammo, save_without_ink, no_save_count, freeze_playtime, freeze_countdown,
+      no_durability_loss, infinite_boards, no_item_box_count, no_recovery_item_count, freeze_steps;
+};
+bool save_cheats(const CheatSwitches& s);
 
 }  // namespace re2cc::config

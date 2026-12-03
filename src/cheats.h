@@ -31,7 +31,11 @@ enum Kind : int {
 void init();  // from DllMain: the locks and the ini's start-up switches
 const char* name(Kind k);
 bool enabled(Kind k);
-void set_enabled(Kind k, bool on);  // any thread; the events see it at once
+// The panel's switch (any thread; the events see it at once). A change is kept:
+// service(), on the mod thread, writes the switches into the ini, so the next
+// start begins with them as they were left.
+void set_enabled(Kind k, bool on);
+void service();  // mod thread, every 100 ms
 int held_save_count();              // Save without counting: the count saves keep (-1: none yet)
 int held_steps();                   // Freeze step count: the step count held (-1: none yet)
 

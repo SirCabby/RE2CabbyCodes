@@ -48,6 +48,8 @@ x86_64-w64-mingw32-g++ -std=c++20 -O2 -Wall -DWIN32_LEAN_AND_MEAN -DNOMINMAX -st
 WINEPREFIX=<scratch> wine tests/build/test_crash.exe                 # (and `c2`) the crash logger beside other filters (Tooling notes)
 x86_64-w64-mingw32-g++ -std=c++20 -O2 -static tests/test_records.cpp -o tests/build/test_records.exe
 WINEPREFIX=<scratch> wine tests/build/test_records.exe                # the records panel's rules and text
+x86_64-w64-mingw32-g++ -std=c++20 -O2 -DWIN32_LEAN_AND_MEAN -DNOMINMAX -static tests/test_config.cpp src/config.cpp src/log.cpp -o tests/build/test_config.exe
+WINEPREFIX=<scratch> wine tests/build/test_config.exe                 # the ini's write-back of the cheats' switches
 x86_64-w64-mingw32-g++ -std=c++20 -O2 -static tests/test_savefiles.cpp -o tests/build/test_savefiles.exe
 WINEPREFIX=<scratch> wine tests/build/test_savefiles.exe 'Z:\...\re2.exe'   # the save files' names, rows and getters' code
 x86_64-w64-mingw32-g++ -std=c++20 -O2 -static tests/test_switch.cpp -o tests/build/test_switch.exe
@@ -68,6 +70,29 @@ kill, a round kept, a knife topped up) - from the game's threads, so it slows th
 the panel outside the pause menu; `DumpMethods = 1` writes `RE2CabbyCodes.methods.bin` (the code RVA of
 every method, see The type database); `Disable = overlay,dispatch,game,events,input,cursor,keyboard` bisects a
 fault. Keep them on only for a diagnostic run.
+
+**The cheats' twelve switches are kept across starts** (2026-12-02; the user: "I don't think the codes are
+saved on next game launch" - until then the ini's switches were start-up defaults the mod only read, and the
+panel's changes lasted the session, as the README said; RE3CabbyCodes and RE4CabbyCodes already wrote theirs
+back, and this is RE3's code). `cheats::set_enabled` (the panel's checkboxes only - `remove_hooks` writes `g_on`
+directly) marks a change that is one; `cheats::service` (the mod thread, every 100 ms) writes all twelve half a
+second after the last change (`config::save_cheats`) - reading the click's moment before the clock, and clearing
+its flag with an exchange before it reads the switches (RE3 stores `false`, so a click in that instant would wait
+for the next change to be written). Each line that sets one gets its value swapped - its
+spacing and trailing comment kept, every line of a key set twice - and **a line of the ink ribbons' old name,
+`InfiniteInkRibbons`, is that switch's**: `load` reads both names, the last line winning, so the old line is
+switched and no `SaveWithoutInkRibbons` line is added beside it. A key no line sets is added at the end, the
+other lines and the line endings stay byte for byte, the file is written beside the ini (`.tmp`) and moved over
+it (tried 5 times 100 ms apart while another program - a virus scanner - holds it; then the ini is left as it was
+and the log has an `ERROR: config:` line); a file gone since the start comes back as the defaults with the
+switches in, and the first builds' defaults comment ("the panel changes them for the session") is brought up to
+date. A game starting with a switch on takes it up as the ini's start-up switches always did (the tick's "a game
+starting with them on": Freeze play time holds the loaded save's time, Save without counting its count, the
+counters go to 0). The editors' figures (save count, play time, steps) and the difficulty are the save's and are
+not written. The log says `config: the cheats' switches are saved ...` at the first write of a run.
+`tests/test_config.cpp`. The developer's own ini (game folder, 2026-09-24) is a first-builds one -
+`InfiniteInkRibbons`, none of the five switches added since, LF, no final newline - and is one of the test's
+cases: its first write adds the five at the end.
 
 ## ⛔ Rules
 
@@ -1794,6 +1819,14 @@ no ribbon, the save files' field-write refresh, the records panel, the difficult
   OptiScaler still in), and in Borderless Window?
 - **The crash logger's chaining** (2026-11-10, Tooling notes: `tests/test_crash.cpp`): run offline only - not
   seen at a real crash, beside a crash handler that keeps the slot for itself, or on Windows.
+- **The switches kept across starts** (2026-12-02; offline only - `test_config`, and the glue - set_enabled,
+  service, the ini, load - linked with the mod's own objects under Wine): switch a few on in the panel, quit, start
+  again - the panel has them on, the ini's values say so, the start-up `config:` line has them `=1`, and the run
+  that changed them logged `config: the cheats' switches are saved to RE2CabbyCodes.ini ...` once. With one of
+  them Freeze play time or Save without counting, does the loaded save's time or count hold from its first
+  moment, as with an ini edited by hand? On Windows, with the game in Program Files and no rights to write
+  there, the log's `ERROR: config: the cheats' switches could not be saved ...` would say so (not seen; Steam's
+  libraries are normally writable).
 
 ## Tooling notes
 - **The crash logger** (`src/crash.cpp`; changed 2026-11-10, after reading a crash report from a user of the RE4
@@ -1828,6 +1861,11 @@ no ribbon, the save files' field-write refresh, the records panel, the difficult
   link records, `--write-methods` writes them in DumpMethods' format.
 - `tests/test_mem.cpp` tests the guarded copies (`src/mem.cpp`) - unmapped, reserved, no-access, read-only
   and guard pages, other handlers' exceptions, eight threads - and times a read.
+- `tests/test_config.cpp` tests the ini's write-back (`config::save_cheats`, with `src/log.cpp`): only the twelve
+  values change, byte for byte otherwise (CRLF and LF, a key twice, a value with no space before its comment, a
+  key with no value), missing keys added in the switches' order, the old ink ribbons name (alone, and beside the new
+  one), the first builds' file (the developer's, verbatim), the defaults (only the twelve lines differ after a
+  save), a file held by another program for a moment and for longer, and a file deleted since the start.
 - `tests/test_records.cpp` tests the records panel's rules (`src/records_rules.h`: switched on earns a record by the
   game's own check, switched off un-earns it, 7 680 Ghost Survivors switches from 256 saves never close No Way Out) and
   its generated text (header-only).

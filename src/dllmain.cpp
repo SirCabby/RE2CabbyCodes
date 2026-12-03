@@ -185,6 +185,7 @@ DWORD WINAPI mod_thread(LPVOID) {
       }
     }
     overlay::service();
+    cheats::service();  // the panel's switches into the ini
     if (!dispatch::game_window() && (config::get().disable_overlay || n > 200) && n % 10 == 0) {
       Biggest b;
       EnumWindows(pick_window, reinterpret_cast<LPARAM>(&b));
